@@ -1,39 +1,45 @@
 import serial
 
 class ArduinoJoystick:
-    def __init__(self, port="COM3", baudrate=9600, threshold=150):
-        """
-        Sluit joystick aan via Arduino Nano
-        :param port: Seriële poort (bv. 'COM3' op Windows, '/dev/ttyUSB0' op Linux)
-        :param baudrate: Baudrate (moet overeenkomen met Arduino sketch)
-        :param threshold: gevoeligheid rondom midden
-        """
+    def __init__(self, port, baudrate=9600, deadzone=100):
         self.ser = serial.Serial(port, baudrate, timeout=1)
-        self.threshold = threshold
-        self.center = 512  # middenstand joystick (0-1023)
+        self.deadzone = deadzone
+        self.last_data = {"x": 0, "y": 0, "a": 0, "b": 0}
 
     def read_input(self):
-        """Leest ruwe data (x, y, knop A, knop B) van Arduino"""
-        if self.ser.in_waiting > 0:
-            line = self.ser.readline().decode(errors="ignore").strip()
-            try:
-                x, y, a, b = map(int, line.split(","))
-                return {"x": x, "y": y, "a": a, "b": b}
-            except:
+        """Read one line of data from Arduino and parse into dict"""
+        try:
+            line = self.ser.readline().decode().strip()
+            if not line:
                 return None
-        return None
+            x, y, a, b = map(int, line.split(","))
+            self.last_data = {"x": x, "y": y, "a": a, "b": b}
+            return self.last_data
+        except Exception:
+            return None
 
     def get_direction(self):
-        """Geeft 'UP', 'DOWN' of None terug"""
+        """Return 'UP', 'DOWN', 'LEFT', 'RIGHT' or None based on joystick input"""
         data = self.read_input()
         if not data:
             return None
 
-        y = data["y"]
+        x, y = data["x"], data["y"]
 
-        if y < self.center - self.threshold:
+        # Deadzone check
+        if abs(x) < self.deadzone:
+            x = 0
+        if abs(y) < self.deadzone:
+            y = 0
+
+        # Decide direction
+        if y > 0:
             return "UP"
-        elif y > self.center + self.threshold:
+        elif y < 0:
             return "DOWN"
+        elif x > 0:
+            return "RIGHT"
+        elif x < 0:
+            return "LEFT"
         else:
             return None

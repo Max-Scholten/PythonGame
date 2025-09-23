@@ -17,11 +17,11 @@ from player import Player
 
 # Maak twee spelers
 player1 = Player(x=50, y=screen_height // 2, color=(0, 255, 0))   # Groen
-player2 = Player(x=screen_width - 100, y=screen_height // 2, color=(255, 0, 0))  # Rood
+# player2 = Player(x=screen_width - 100, y=screen_height // 2, color=(255, 0, 0))  # Rood
 
 # Sluit Arduino’s aan (pas COM-poorten aan!)
 joystick1 = ArduinoJoystick(port="COM3")   # Player 1
-joystick2 = ArduinoJoystick(port="COM4")   # Player 2
+# joystick2 = ArduinoJoystick(port="COM4")   # Player 2
 
 # Game loop
 running = True
@@ -39,27 +39,30 @@ while running:
         player1.move_up()
     elif dir1 == "DOWN":
         player1.move_down()
+    elif dir1 == "LEFT":
+        player1.move_left()
+    elif dir1 == "RIGHT":
+        player1.move_right()
 
     data1 = joystick1.read_input()
-    if data1:
-        if data1["a"] == 0:  # knop A ingedrukt
-            player1.shoot()
+    if data1 and data1["a"] == 1:
+        player1.shoot()
 
     # --- Player 2 controls ---
-    dir2 = joystick2.get_direction()
-    if dir2 == "UP":
-        player2.move_up()
-    elif dir2 == "DOWN":
-        player2.move_down()
-
-    data2 = joystick2.read_input()
-    if data2:
-        if data2["a"] == 0:  # knop A ingedrukt
-            player2.shoot()
+    # dir2 = joystick2.get_direction()
+    # if dir2 == "UP":
+    #     player2.move_up()
+    # elif dir2 == "DOWN":
+    #     player2.move_down()
+    #
+    # data2 = joystick2.read_input()
+    # if data2:
+    #     if data2["a"] == 0:  # knop A ingedrukt
+    #         player2.shoot()
 
     # Update & teken spelers
     player1.update(screen)
-    player2.update(screen)
+    # player2.update(screen)
 
     # Refresh scherm
     pygame.display.flip()
