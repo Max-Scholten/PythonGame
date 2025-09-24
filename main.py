@@ -1,4 +1,5 @@
 import pygame
+import serial.tools.list_ports
 from joystick import ArduinoJoystick
 
 # Init pygame
@@ -19,8 +20,27 @@ from player import Player
 player1 = Player(x=50, y=screen_height // 2, color=(0, 255, 0))   # Groen
 # player2 = Player(x=screen_width - 100, y=screen_height // 2, color=(255, 0, 0))  # Rood
 
+# List all available COM ports
+ports = list(serial.tools.list_ports.comports())
+if not ports:
+    raise Exception("No COM ports found. Please connect your Arduino.")
+
+print("Available COM ports:")
+for i, port in enumerate(ports):
+    print(f"{i}: {port.device}")
+
+if len(ports) == 1:
+    COM_PORT = ports[0].device
+    print(f"Using {COM_PORT}")
+else:
+    selection = int(input("Select COM port number: "))
+    COM_PORT = ports[selection].device
+
+# Use COM_PORT for your joystick
+joystick1 = ArduinoJoystick(port=COM_PORT)
+
 # Sluit Arduino’s aan (pas COM-poorten aan!)
-joystick1 = ArduinoJoystick(port="COM3")   # Player 1
+# joystick1 = ArduinoJoystick(port="COM5")   # Player 1
 # joystick2 = ArduinoJoystick(port="COM4")   # Player 2
 
 # Game loop
@@ -39,10 +59,6 @@ while running:
         player1.move_up()
     elif dir1 == "DOWN":
         player1.move_down()
-    elif dir1 == "LEFT":
-        player1.move_left()
-    elif dir1 == "RIGHT":
-        player1.move_right()
 
     data1 = joystick1.read_input()
     if data1 and data1["a"] == 1:
